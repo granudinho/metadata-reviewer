@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('mr', {
   findings: (evidence) => ipcRenderer.invoke('findings', evidence),
   caseFindings: (evidence) => ipcRenderer.invoke('case-findings', evidence),
   timeline: (evidence) => ipcRenderer.invoke('timeline', evidence),
+  connections: (evidence) => ipcRenderer.invoke('connections', evidence),
   verifyHash: (path) => ipcRenderer.invoke('verify-hash', path),
   hashText: (text) => ipcRenderer.invoke('hash-text', text),
   saveCaseAs: (caseObj, passphrase, suggested) => ipcRenderer.invoke('save-case-as', caseObj, passphrase, suggested),

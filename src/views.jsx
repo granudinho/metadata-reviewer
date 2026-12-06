@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { QUESTIONS, TYPES, fmtTime, fmtUtc, fmtSize, emptyClaim, findingKey, now, uid } from './util.js';
 import { buildReport } from './report.js';
+import { EvidenceConnections, groupByPair, IND } from './connections.jsx';
 
 const api = window.mr;
 
@@ -52,6 +53,7 @@ export function Dashboard({ kase, addEvidence, openEvidence, setView, update, sa
           <button key={t} className="tile" onClick={() => setView('evidence')}><div className="row" style={{ justifyContent: 'space-between' }}><span className="n">{counts[t]}</span><TypeBadge type={t} /></div><div className="l">{TYPES[t].label}{counts[t] > 1 ? 's' : ''}</div></button>
         ))}
         <button className={`tile ${attention.length ? 'alert' : ''}`} onClick={() => setView('evidence')}><div className="n">{attention.length}</div><div className="l">Findings needing attention</div></button>
+        <button className="tile" onClick={() => setView('connections')}><div className="n">{groupByPair((kase.links || []).filter((l) => l.status !== 'dismissed')).length}</div><div className="l">Connected pairs of exhibits</div></button>
         <button className="tile" onClick={() => setView('claims')}><div className="n">{kase.claims.length}</div><div className="l">Claims under review</div></button>
       </div>
       <DropZone addEvidence={addEvidence} />
@@ -135,7 +137,7 @@ function Findings({ findings }) {
   });
 }
 
-export function Inspector({ ev, kase, update, setView, thumbs, say }) {
+export function Inspector({ ev, kase, update, setView, thumbs, say, openEvidence }) {
   const [tab, setTab] = useState('findings');
   const [thumb, setThumb] = useState(thumbs.current[ev.id] || null);
   const [hashState, setHashState] = useState(null);
@@ -167,7 +169,7 @@ export function Inspector({ ev, kase, update, setView, thumbs, say }) {
       </div>
       {hashState && <div className={`banner ${hashState === 'match' ? 'ok' : 'err'}`} style={{ marginTop: 12 }}>{hashState === 'match' ? 'The file on disk still matches the fingerprint taken at intake.' : hashState === 'missing' ? 'The file is no longer at its original location.' : 'The file on disk has changed since intake.'}</div>}
       <div className="tabs">
-        {[['findings', 'Five-question findings'], toolTab && ['tool', toolTab], ['fs', 'File system'], ['raw', 'All metadata'], ['notes', 'Collection & notes']].filter(Boolean).map(([k, l]) =>
+        {[['findings', 'Five-question findings'], toolTab && ['tool', toolTab], ['links', `Connections (${groupByPair((kase.links || []).filter((l) => (l.a === ev.id || l.b === ev.id) && l.status !== 'dismissed')).length})`], ['fs', 'File system'], ['raw', 'All metadata'], ['notes', 'Collection & notes']].filter(Boolean).map(([k, l]) =>
           <button key={k} className={`tab ${tab === k ? 'on' : ''}`} onClick={() => setTab(k)}>{l}</button>)}
       </div>
       {tab === 'findings' && <Findings findings={ev.findings || []} />}
@@ -176,6 +178,7 @@ export function Inspector({ ev, kase, update, setView, thumbs, say }) {
       {tab === 'tool' && ev.type === 'pdf' && <PdfTool ev={ev} />}
       {tab === 'tool' && ev.type === 'email' && <EmailTool ev={ev} />}
       {tab === 'tool' && ev.type === 'network' && <LogTool ev={ev} />}
+      {tab === 'links' && <EvidenceConnections ev={ev} kase={kase} openEvidence={openEvidence} setView={setView} />}
       {tab === 'fs' && <FsTool ev={ev} />}
       {tab === 'raw' && <RawTool ev={ev} />}
       {tab === 'notes' && <NotesTool ev={ev} setField={setField} />}
@@ -404,7 +407,7 @@ function ClaimEditor({ claim, kase, update, openEvidence, say }) {
         <div className="row" style={{ marginTop: 6 }}>
           {kase.evidence.map((e) => {
             const on = c.evidenceIds.includes(e.id);
-            return <button key={e.id} className={`chip ${on ? 'blue' : ''}`} style={{ cursor: 'pointer', padding: '5px 11px' }} onClick={() => set({ evidenceIds: on ? c.evidenceIds.filter((x) => x !== e.id) : [...c.evidenceIds, e.id] })}>{on ? '✓ ' : '+ '}{e.label || e.name}</button>;
+            return <button key={e.id} className={`chip ${on ? 'blue' : ''}`} style={{ cursor: 'pointer', padding: '5px 11px' }} onClick={() => setC((p) => ({ ...p, updatedAt: now(), evidenceIds: p.evidenceIds.includes(e.id) ? p.evidenceIds.filter((x) => x !== e.id) : [...p.evidenceIds, e.id] }))}>{on ? '✓ ' : '+ '}{e.label || e.name}</button>;
           })}
           {!kase.evidence.length && <span className="muted small">Add evidence first.</span>}
         </div>
@@ -436,6 +439,23 @@ function ClaimEditor({ claim, kase, update, openEvidence, say }) {
               {q.key === 'corroboration' && (
                 <div style={{ marginTop: 8 }}>
                   <p className="small" style={{ marginTop: 0 }}>List other records that test the inference. Two tools showing the same underlying value are one source, not two.</p>
+                  {(() => {
+                    const used = new Set(c.corroborators.flatMap((r) => r.linkIds || []));
+                    const sugg = groupByPair((kase.links || []).filter((l) => l.status !== 'dismissed' && c.evidenceIds.includes(l.a) && c.evidenceIds.includes(l.b) && !used.has(l.id)));
+                    const near = groupByPair((kase.links || []).filter((l) => l.status !== 'dismissed' && (c.evidenceIds.includes(l.a) !== c.evidenceIds.includes(l.b)) && !used.has(l.id)));
+                    const name = (id) => { const e = kase.evidence.find((x) => x.id === id); return e ? e.label || e.name : '?'; };
+                    const addGroup = (g) => {
+                      const ind = g.some((l) => l.independence === 'no') ? 'no' : g[0].independence === 'yes' ? 'yes' : 'unsure';
+                      set({ evidenceIds: [...new Set([...c.evidenceIds, g[0].a, g[0].b])], corroborators: [...c.corroborators, { id: uid(), text: `${name(g[0].a)} ↔ ${name(g[0].b)}: ${g.map((l) => l.title).join('; ')}`, independent: ind, effect: g.some((l) => l.relation === 'conflicts') ? 'challenges' : 'supports', linkIds: g.map((l) => l.id) }] });
+                    };
+                    if (!sugg.length && !near.length) return null;
+                    return <div style={{ marginBottom: 12 }}>
+                      {sugg.length > 0 && <p className="small" style={{ margin: '0 0 6px', fontWeight: 600 }}>Connections between this claim's evidence</p>}
+                      {sugg.map((g) => <div key={g[0].id} className="pick"><div style={{ flex: 1 }}><b className="small">{name(g[0].a)} ↔ {name(g[0].b)}</b><div className="small">{g.map((l) => l.title).join('; ')}</div><div className="small muted">{IND[g.some((l) => l.independence === 'no') ? 'no' : g[0].independence].text}</div></div><button className="btn sm" onClick={() => addGroup(g)}>Add</button></div>)}
+                      {near.length > 0 && <p className="small" style={{ margin: '10px 0 6px', fontWeight: 600 }}>Other exhibits connected to this claim's evidence</p>}
+                      {near.slice(0, 6).map((g) => <div key={g[0].id} className="pick"><div style={{ flex: 1 }}><b className="small">{name(g[0].a)} ↔ {name(g[0].b)}</b><div className="small">{g.map((l) => l.title).join('; ')}</div></div><button className="btn sm" onClick={() => addGroup(g)}>Add with exhibit</button></div>)}
+                    </div>;
+                  })()}
                   {c.corroborators.map((r) => (
                     <div key={r.id} className="row" style={{ marginBottom: 8, alignItems: 'flex-start' }}>
                       <input type="text" value={r.text} onChange={(e) => set({ corroborators: c.corroborators.map((x) => (x.id === r.id ? { ...x, text: e.target.value } : x)) })} style={{ flex: 1 }} placeholder="e.g. Dealer's door-entry log shows a visitor at 5:24 PM" />

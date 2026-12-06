@@ -64,6 +64,15 @@ export function buildReport(kase, { claimIds = [], includeEvidence = true } = {}
     } else h += `<p class="flag">No conclusion recorded yet.</p>`;
   });
 
+  const links = (kase.links || []).filter((l) => l.status === 'confirmed');
+  if (links.length) {
+    const IND = { yes: 'Independent sources', likely: 'Likely independent (to confirm)', unsure: 'Independence unclear', no: 'Same underlying source' };
+    const nm = (id) => { const e = evById[id]; return e ? esc(e.label || e.name) : '?'; };
+    h += `<h2>Connections between exhibits</h2><p class="small">Confirmed by the reviewer. Agreement between records from the same underlying source is not independent corroboration.</p><table><tr><th>Exhibits</th><th>Connection</th><th>Detail</th><th>Independence</th></tr>`;
+    for (const l of links) h += `<tr><td>${nm(l.a)} ${l.relation === 'conflicts' ? '≠' : '↔'} ${nm(l.b)}</td><td>${esc(l.title)}${l.relation === 'conflicts' ? ' <span class="flag">(conflict)</span>' : ''}</td><td class="small">${esc(l.observed)}${l.limits ? `<br><i>Does not show:</i> ${esc(l.limits)}` : ''}${l.note ? `<br><i>Reviewer:</i> ${esc(l.note)}` : ''}</td><td class="small">${IND[l.independence] || ''}</td></tr>`;
+    h += `</table>`;
+  }
+
   if (includeEvidence) {
     h += `<h2 class="page">Findings by exhibit</h2>`;
     for (const e of kase.evidence) {

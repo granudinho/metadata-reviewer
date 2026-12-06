@@ -5,6 +5,7 @@ const crypto = require('crypto');
 const { analyzeFile, sha256File, closeExiftool } = require('./extract.cjs');
 const { analyzeEvidence, caseFindings, timelineEvents } = require('./findings.cjs');
 const { saveCase, openCase } = require('./casefile.cjs');
+const { detectConnections } = require('./connections.cjs');
 
 const isDev = !!process.env.MR_DEV_URL;
 let win;
@@ -67,6 +68,7 @@ ipcMain.handle('analyze', async (_e, paths) => {
 ipcMain.handle('findings', (_e, ev) => analyzeEvidence(ev));
 ipcMain.handle('case-findings', (_e, list) => caseFindings(list));
 ipcMain.handle('timeline', (_e, list) => timelineEvents(list));
+ipcMain.handle('connections', (_e, list) => detectConnections(list));
 ipcMain.handle('verify-hash', async (_e, p) => { try { return await sha256File(p); } catch { return null; } });
 ipcMain.handle('hash-text', (_e, t) => crypto.createHash('sha256').update(String(t)).digest('hex'));
 

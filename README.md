@@ -34,6 +34,7 @@ Metadata Reviewer turns that framework into a working tool. It answers source, m
   - **Email (.eml):** fields the sender wrote kept apart from the route added by servers, hop by hop, plus SPF, DKIM and DMARC results and attachment fingerprints.
   - **Network logs (.log, .csv, .json):** time basis (with or without a zone), originating hosts, forwarded copies, IP summary, a filterable entry table.
   - **Any file:** file system times and every field ExifTool can read (thousands of formats).
+- **Connections between exhibits.** The tool finds where two pieces of evidence agree or conflict (close in time, same place, same device, same IP address, same names, identical files or email attachments) and shows them on an evidence map. Each connection says whether the two records are truly independent: an edited copy of a photo agreeing with its original is flagged as the same source, not corroboration. You can confirm or dismiss suggestions, link exhibits by hand with your own explanation, and add a connection to a claim's corroboration in one click.
 - **Five-question findings.** Each finding says what was observed, what it supports, and what it does not show. There are no scores and no verdicts.
 - **Claims.** State the proposition, link the evidence, tick the findings that bear on it, separate the file, device, account and person, list corroborating records and whether each is independent, then record a conclusion. When new evidence arrives, the earlier conclusion is kept and a revised version records what changed.
 - **Timeline.** Every time value in the case, labelled with the clock that produced it. Times with no known zone are flagged.
@@ -47,8 +48,10 @@ Metadata Reviewer turns that framework into a working tool. It answers source, m
 | ![Photo findings](docs/screenshots/photo-findings.png) | ![Email](docs/screenshots/email.png) |
 | **PDF revisions side by side** | **Claim with versioned conclusion** |
 | ![PDF](docs/screenshots/pdf.png) | ![Claim](docs/screenshots/claim.png) |
-| **Timeline with clock basis** | **Court-ready report** |
-| ![Timeline](docs/screenshots/timeline.png) | ![Report](docs/screenshots/report.png) |
+| **Connections map** | **Timeline with clock basis** |
+| ![Connections](docs/screenshots/connections.png) | ![Timeline](docs/screenshots/timeline.png) |
+| **Court-ready report** | |
+| ![Report](docs/screenshots/report.png) | |
 
 ## Privacy and security
 

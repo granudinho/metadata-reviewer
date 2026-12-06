@@ -1,9 +1,19 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { now, uid } from './util.js';
 import { Dashboard, EvidenceList, Inspector, Claims, Timeline, History, ReportView } from './views.jsx';
+import { Connections } from './connections.jsx';
 
 const api = window.mr;
 const IDLE_LOCK_MIN = 15;
+
+// Merge freshly detected connections with the user's decisions on earlier ones.
+export async function refreshConnections(k) {
+  const detected = await window.mr.connections(k.evidence);
+  const prev = Object.fromEntries((k.links || []).map((l) => [l.key, l]));
+  const auto = detected.map((d) => (prev[d.key] ? { ...d, id: prev[d.key].id, status: prev[d.key].status, note: prev[d.key].note, independence: prev[d.key].userIndependence || d.independence, userIndependence: prev[d.key].userIndependence } : { ...d, id: uid(), status: 'suggested', note: '' }));
+  const manual = (k.links || []).filter((l) => !l.auto && l.a && k.evidence.some((e) => e.id === l.a) && k.evidence.some((e) => e.id === l.b));
+  return { ...k, links: [...auto, ...manual] };
+}
 
 function strip(ev) { const { thumb, ...rest } = ev; return rest; } // previews are re-read from disk, never stored
 
@@ -53,6 +63,9 @@ export default function App() {
       k = { ...k, evidence: [...k.evidence, ...added] };
       for (const ev of added) k = await log(k, 'Evidence added', `${ev.name} (${ev.type}) SHA-256 ${ev.sha256}`);
       k.caseFindings = await api.caseFindings(k.evidence);
+      const before = (k.links || []).length;
+      k = await refreshConnections(k);
+      if (k.links.length > before) k = await log(k, 'Connections detected', `${k.links.length - before} new connection(s) between exhibits`);
       setKase(k); setDirty(true);
       if (added.length) say(`Added ${added.length} item${added.length > 1 ? 's' : ''} of evidence`);
     } finally { setBusy(null); }
@@ -106,6 +119,8 @@ export default function App() {
           kk = await log(kk, 'Evidence added', `${ev.name} (${ev.type}) SHA-256 ${ev.sha256}`);
         }
         kk.caseFindings = await api.caseFindings(kk.evidence);
+        kk = await refreshConnections(kk);
+        kk = await log(kk, 'Connections detected', `${kk.links.length} connection(s) between exhibits`);
         setKase(kk); setBusy(null);
       }
     }} log={log} />;
@@ -115,7 +130,7 @@ export default function App() {
   const attention = kase.evidence.reduce((n, e) => n + (e.findings || []).filter((f) => f.attention).length, 0);
   const nav = [
     ['dashboard', 'Dashboard', null], ['evidence', 'Evidence', kase.evidence.length], ['claims', 'Claims', kase.claims.length],
-    ['timeline', 'Timeline', null], ['history', 'Case history', kase.history.length], ['report', 'Report', null],
+    ['connections', 'Connections', (kase.links || []).filter((l) => l.status !== 'dismissed').length], ['timeline', 'Timeline', null], ['history', 'Case history', kase.history.length], ['report', 'Report', null],
   ];
   const props = { kase, update, addEvidence, openEvidence, setView, say, thumbs, log, setKase, setDirty };
 
@@ -141,6 +156,7 @@ export default function App() {
         {view === 'evidence' && <EvidenceList {...props} />}
         {view === 'inspect' && ev && <Inspector {...props} ev={ev} />}
         {view === 'claims' && <Claims {...props} />}
+        {view === 'connections' && <Connections {...props} />}
         {view === 'timeline' && <Timeline {...props} />}
         {view === 'history' && <History {...props} />}
         {view === 'report' && <ReportView {...props} />}
@@ -177,7 +193,7 @@ function Start({ onOpened, lockedFile, busy, log }) {
       if (f.p1.length < 8) return setErr('Use a passphrase of at least 8 characters.');
       if (f.p1 !== f.p2) return setErr('The passphrases do not match.');
     }
-    let k = { format: 1, meta: { ...meta, createdAt: now() }, evidence: [], claims: [], history: [], caseFindings: [] };
+    let k = { format: 1, meta: { ...meta, createdAt: now() }, evidence: [], claims: [], history: [], caseFindings: [], links: [] };
     k = await log(k, 'Case created', meta.name);
     onOpened(k, null, demo ? 'demo-passphrase' : f.p1, demo);
   };
@@ -187,6 +203,7 @@ function Start({ onOpened, lockedFile, busy, log }) {
       const r = await window.mr.openCaseFile(openFile, openPass);
       if (!r.ok) return setErr(r.error);
       let k = r.data;
+      if (!k.links) k.links = [];
       k = await log(k, 'Case opened', '');
       onOpened(k, r.file, openPass, false);
     } finally { setWorking(false); }

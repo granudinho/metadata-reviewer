@@ -1,6 +1,6 @@
 {
   "name": "metadata-reviewer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Offline, encrypted metadata review for court evidence, built on the five-question framework.",
   "main": "electron/main.cjs",
   "scripts": {
@@ -9,7 +9,8 @@
     "start": "vite build && electron .",
     "test:engine": "node scripts/test-engine.cjs",
     "make-demo": "node scripts/make-demo.cjs",
-    "package:win": "vite build && node scripts/package-win.mjs"
+    "package:win": "vite build && node scripts/package-win.mjs",
+    "test:connections": "node scripts/test-connections.cjs"
   },
   "author": "Jon David Russell",
   "license": "MIT",
