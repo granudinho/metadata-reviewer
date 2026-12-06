@@ -58,6 +58,10 @@ Metadata Reviewer turns that framework into a working tool. It answers source, m
 - **Evidence is never modified.** Files are only read, and each is fingerprinted with SHA-256 when added. "Verify fingerprints" re-checks them later.
 - **Auto-lock** after 15 idle minutes once the case is saved.
 
+## Download
+
+Download the portable Windows build from [Releases](https://github.com/granudinho/metadata-reviewer/releases). Windows builds are made by GitHub Actions from this repository. Code signing is being set up: free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). See the [code signing policy](CODE_SIGNING_POLICY.md) and the [privacy policy](PRIVACY.md).
+
 ## Run it
 
 **Windows (portable build):** unzip `Metadata Reviewer-win32-x64.zip` and run `Metadata Reviewer.exe`. Windows may warn that the app is unrecognised because it is not code-signed. Choose "More info", then "Run anyway". Start with **Try the demo** to load a fictional sample case.
@@ -92,6 +96,10 @@ demo/                  fictional sample evidence
 - Digital signatures are detected but not validated.
 - Outlook `.msg`, packet captures (PCAP), video container metadata beyond ExifTool's fields, phone extractions and memory images are future work.
 - Case files point to evidence by its path and fingerprint. They do not embed copies of the evidence.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). Committers, reviewers and approvers: [granudinho](https://github.com/granudinho). Full details: [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md). Privacy: this program does not transfer any information to other networked systems ([privacy policy](PRIVACY.md)).
 
 ## Credits
 
