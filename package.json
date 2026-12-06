@@ -1,0 +1,33 @@
+{
+  "name": "metadata-reviewer",
+  "version": "0.1.0",
+  "description": "Offline, encrypted metadata review for court evidence, built on the five-question framework.",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "vite build && electron .",
+    "test:engine": "node scripts/test-engine.cjs",
+    "make-demo": "node scripts/make-demo.cjs",
+    "package:win": "vite build && node scripts/package-win.mjs"
+  },
+  "author": "Jon David Russell",
+  "license": "MIT",
+  "dependencies": {
+    "exiftool-vendored": "^39.5.0",
+    "jszip": "^3.10.2",
+    "mailparser": "^3.15.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "@vitejs/plugin-react": "^4.7.0",
+    "electron": "^45.6.1",
+    "vite": "^6.4.6"
+  },
+  "productName": "Metadata Reviewer",
+  "optionalDependencies": {
+    "exiftool-vendored.exe": "13.65.0"
+  }
+}

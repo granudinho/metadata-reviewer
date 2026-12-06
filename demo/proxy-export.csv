@@ -1,0 +1,11 @@
+timestamp,client_ip,user,method,url,status,bytes
+2019-05-14T22:20:45.000Z,192.168.1.23,office,GET,https://portal.example/upload/0,200,1000
+2019-05-14T22:22:45.000Z,192.168.1.40,-,GET,https://portal.example/upload/1,200,1037
+2019-05-14T22:24:45.000Z,192.168.1.23,office,GET,https://portal.example/upload/2,200,1074
+2019-05-14T22:26:45.000Z,192.168.1.40,-,GET,https://portal.example/upload/3,200,1111
+2019-05-14T22:28:45.000Z,192.168.1.23,office,GET,https://portal.example/upload/4,200,1148
+2019-05-14T22:30:45.000Z,192.168.1.40,-,GET,https://portal.example/upload/5,200,1185
+2019-05-14T22:32:45.000Z,192.168.1.23,office,GET,https://portal.example/upload/6,200,1222
+2019-05-14T22:34:45.000Z,192.168.1.40,-,GET,https://portal.example/upload/7,200,1259
+2019-05-14T22:36:45.000Z,192.168.1.23,office,GET,https://portal.example/upload/8,200,1296
+2019-05-14T22:38:45.000Z,192.168.1.40,-,GET,https://portal.example/upload/9,200,1333

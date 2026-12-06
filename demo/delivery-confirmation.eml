@@ -1,0 +1,19 @@
+Return-Path: <bounce-77@mailer.samplemotors-mail.example>
+Received: from mx.recipient.example (mx.recipient.example [198.51.100.20])
+	by inbox.recipient.example with ESMTPS id q1; Tue, 14 May 2019 22:40:11 +0000
+Authentication-Results: mx.recipient.example; spf=pass smtp.mailfrom=samplemotors-mail.example; dkim=pass header.d=samplemotors.example; dmarc=pass
+Received: from out.samplemotors-mail.example (out.samplemotors-mail.example [203.0.113.45])
+	by mx.recipient.example with ESMTP id r2; Tue, 14 May 2019 22:40:09 +0000
+Received: from office-pc (unknown [192.168.1.23])
+	by out.samplemotors-mail.example with ESMTPSA id s3; Tue, 14 May 2019 17:40:05 -0500
+DKIM-Signature: v=1; a=rsa-sha256; d=samplemotors.example; s=sel1; h=from:to:subject:date; bh=abc=; b=def=
+From: Sample Motors <sales@samplemotors.example>
+To: J. Doe <jdoe@recipient.example>
+Subject: Delivery confirmation - SAMPLE
+Date: Tue, 14 May 2019 17:39:58 -0500
+Message-ID: <20190514223958.1234@samplemotors.example>
+X-Mailer: Microsoft Outlook 16.0
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+This message confirms delivery of the vehicle today. (Fictional sample for demonstration.)

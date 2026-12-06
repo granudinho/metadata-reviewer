@@ -1,0 +1,37 @@
+// Smoke test: launches the real app, loads the demo case, visits each view and saves screenshots.
+const { app, BrowserWindow } = require('electron');
+const fs = require('fs'); const path = require('path');
+require('../electron/main.cjs');
+const out = process.env.SHOT_DIR || '/tmp/shots'; fs.mkdirSync(out, { recursive: true });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+app.whenReady().then(async () => {
+  await wait(2500);
+  const win = BrowserWindow.getAllWindows()[0];
+  const wc = win.webContents;
+  wc.on('console-message', (_e, level, msg) => { if (level >= 2) console.log('CONSOLE', msg); });
+  const js = (s) => wc.executeJavaScript(s);
+  const shot = async (n) => { await wait(700); const img = await wc.capturePage(); fs.writeFileSync(path.join(out, n + '.png'), img.toPNG()); console.log('shot', n); };
+  const click = (text, sel = 'button') => js(`(()=>{const b=[...document.querySelectorAll(${JSON.stringify(sel)})].find(x=>x.textContent.includes(${JSON.stringify(text)}));if(b){b.click();return true}return false})()`);
+  await shot('01-start');
+  console.log('demo', await click('Try the demo'));
+  await wait(9000);
+  await shot('02-dashboard');
+  await click('Evidence', '.nav'); await shot('03-evidence');
+  await js(`[...document.querySelectorAll('tr.click')].find(r=>r.textContent.includes('IMG_4471.jpg')).click()`); await wait(1500); await shot('04-photo-findings');
+  await click('Photo tools', '.tab'); await wait(1200); await shot('05-photo-tools');
+  await click('Evidence', '.nav'); await js(`[...document.querySelectorAll('tr.click')].find(r=>r.textContent.includes('.eml')).click()`); await click('Email headers', '.tab'); await shot('06-email');
+  await click('Evidence', '.nav'); await js(`[...document.querySelectorAll('tr.click')].find(r=>r.textContent.includes('.pdf')).click()`); await click('PDF tools', '.tab'); await shot('07-pdf');
+  await click('Evidence', '.nav'); await js(`[...document.querySelectorAll('tr.click')].find(r=>r.textContent.includes('firewall')).click()`); await click('Log explorer', '.tab'); await shot('08-log');
+  await click('Evidence', '.nav'); await js(`[...document.querySelectorAll('tr.click')].find(r=>r.textContent.includes('.docx')).click()`); await click('Document tools', '.tab'); await shot('09-doc');
+  await click('Claims', '.nav'); await click('Write the first claim'); await wait(600);
+  await js(`(()=>{const t=document.querySelector('textarea');const set=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set;set.call(t,'Photo IMG_4471 shows the phone was at the dealership at about 5:30 PM on May 14, 2019.');t.dispatchEvent(new Event('input',{bubbles:true}));[...document.querySelectorAll('.chip')].find(c=>c.textContent.includes('IMG_4471.jpg')&&!c.textContent.includes('edited')).click();})()`);
+  await wait(500);
+  await js(`document.querySelectorAll('.pick input[type=checkbox]').forEach((c,i)=>{if(i<5)c.click()})`);
+  await js(`(()=>{const tas=[...document.querySelectorAll('textarea')];const set=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set;const s=(t,v)=>{set.call(t,v);t.dispatchEvent(new Event('input',{bubbles:true}))};const n=tas.length;s(tas[n-3],'The metadata supports that an iPhone 12 recorded this image near the stated coordinates at 22:31 UTC (5:31 PM CDT).');s(tas[n-2],'It does not identify who held the phone, and the capture time has no recorded offset.');s(tas[n-1],'A native file showing a different capture time, or independent records placing the phone elsewhere.');})()`);
+  await wait(400); await click('Record conclusion'); await wait(1000); await shot('10-claim');
+  await click('Timeline', '.nav'); await wait(1200); await shot('11-timeline');
+  await click('Case history', '.nav'); await click('Verify the chain'); await wait(800); await shot('12-history');
+  await click('Report', '.nav'); await wait(1500); await shot('13-report');
+  await click('Dashboard', '.nav'); await shot('14-dashboard-after');
+  app.exit(0);
+});
