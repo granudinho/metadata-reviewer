@@ -4,6 +4,8 @@ An offline desktop tool that helps courts, attorneys and examiners see what a fi
 
 It puts into practice the five-question framework from the research paper *Beyond the Visible Record: A Practical Framework for Evaluating Metadata in Court* (Russell, Lao and Russell, in submission). Each piece of evidence is tested against five questions: **source, meaning, integrity, attribution and corroboration**. Every claim ends with a conclusion no broader than the evidence supports.
 
+![Dashboard](docs/screenshots/dashboard.png)
+
 ## The paper behind it
 
 This software is the companion tool to the research paper **"Beyond the Visible Record: A Practical Framework for Evaluating Metadata in Court"** by Jon David Russell, Al Lao and Randall Jesus Russell (CYVORA). The paper is **currently in submission**. Once it's published, a citation and link will be added here.
@@ -37,6 +39,16 @@ Metadata Reviewer turns that framework into a working tool. It answers source, m
 - **Timeline.** Every time value in the case, labelled with the clock that produced it. Times with no known zone are flagged.
 - **Case history.** An append-only, hash-chained log of every action, with a button to verify the chain.
 - **Report.** Export a court-ready PDF or HTML report with each claim's five-question record and every file's SHA-256.
+
+## Screenshots
+
+| Five-question findings | Email header route |
+|---|---|
+| ![Photo findings](docs/screenshots/photo-findings.png) | ![Email](docs/screenshots/email.png) |
+| **PDF revisions side by side** | **Claim with versioned conclusion** |
+| ![PDF](docs/screenshots/pdf.png) | ![Claim](docs/screenshots/claim.png) |
+| **Timeline with clock basis** | **Court-ready report** |
+| ![Timeline](docs/screenshots/timeline.png) | ![Report](docs/screenshots/report.png) |
 
 ## Privacy and security
 
