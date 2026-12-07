@@ -12,7 +12,7 @@ let win;
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1400, height: 900, minWidth: 980, minHeight: 640, title: 'Metadata Reviewer', backgroundColor: '#f6f5f2',
+    width: 1400, height: 900, minWidth: 980, minHeight: 640, title: 'Metadata Reviewer', backgroundColor: '#f6f5f2', icon: path.join(__dirname, '..', 'dist', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
   });
   if (isDev) win.loadURL(process.env.MR_DEV_URL);

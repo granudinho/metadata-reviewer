@@ -29,3 +29,19 @@ jobs:
           name: Metadata-Reviewer-win32-x64
           path: Metadata-Reviewer-win32-x64.zip
           if-no-files-found: error
+
+  store:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run package:store
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Metadata-Reviewer-Store-MSIX
+          path: release-store/*.appx
+          if-no-files-found: error

@@ -10,7 +10,8 @@
     "test:engine": "node scripts/test-engine.cjs",
     "make-demo": "node scripts/make-demo.cjs",
     "package:win": "vite build && node scripts/package-win.mjs",
-    "test:connections": "node scripts/test-connections.cjs"
+    "test:connections": "node scripts/test-connections.cjs",
+    "package:store": "vite build && electron-builder --config electron-builder.config.cjs --win appx --x64 --publish never"
   },
   "author": "Jon David Russell",
   "license": "MIT",
@@ -25,6 +26,7 @@
     "@electron/packager": "^20.3.1",
     "@vitejs/plugin-react": "^4.7.0",
     "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
     "vite": "^6.4.6"
   },
   "productName": "Metadata Reviewer",
